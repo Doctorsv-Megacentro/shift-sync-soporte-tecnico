@@ -5,6 +5,9 @@
  */
 
 import { resolveDepartment } from '../catalog.ts';
+// `cubreSupervision` nació aquí y vive ahora en `domain/cobertura.ts`, para
+// que el panel de jefatura y la vista de empleado usen la misma regla.
+import { cubreSupervision } from '../cobertura.ts';
 import {
   HUECO_MIN,
   MINUTOS_POR_DIA,
@@ -13,7 +16,7 @@ import {
 } from '../config.ts';
 import { normalize } from '../text.ts';
 import { addDays, formatFechaLarga, formatMinutes } from '../time.ts';
-import type { DateKey, Role, Site } from '../types.ts';
+import type { DateKey, Site } from '../types.ts';
 import { armar } from './base.ts';
 import { claveIntervalo, etiquetaDia, rangoHorario, slug } from './clave.ts';
 import { entradasDe, overrideDe, siteDelDia, type Contexto } from './contexto.ts';
@@ -23,13 +26,6 @@ import type { Conflicto, OpcionConflicto } from './types.ts';
 const REGLA = 'cobertura-supervision';
 const DEPTO_EXCLUIDO = normalize(SUPERVISOR_EXCLUIDO_DE_COBERTURA);
 const COORDINACION = 'COORDINADOR OPERACIONES';
-
-function cubreSupervision(role: Role, department: string, siteDia: Site, sede: Site): boolean {
-  if (siteDia !== sede) return false;
-  if (normalize(department) === DEPTO_EXCLUIDO) return false;
-  if (role === 'Supervisor') return true;
-  return normalize(department) === COORDINACION;
-}
 
 function acumular(
   ctx: Contexto,

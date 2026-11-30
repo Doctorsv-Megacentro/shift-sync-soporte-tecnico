@@ -125,8 +125,12 @@ export function quienEsta(
   return ordenarPresentes(salida);
 }
 
-/** Por hora de entrada y, dentro de la misma hora, por nombre. */
-export function ordenarPresentes(presentes: readonly Presente[]): Presente[] {
+/**
+ * Por hora de entrada y, dentro de la misma hora, por nombre. Es genérica
+ * para que quien añada campos a la fila (el rol del día, en `cobertura.ts`)
+ * no pierda el tipo al ordenar ni tenga que repetir el criterio.
+ */
+export function ordenarPresentes<T extends Presente>(presentes: readonly T[]): T[] {
   return [...presentes].sort((a, b) => {
     const sa = a.shift.kind === 'work' ? a.shift.startMin : Number.MAX_SAFE_INTEGER;
     const sb = b.shift.kind === 'work' ? b.shift.startMin : Number.MAX_SAFE_INTEGER;
