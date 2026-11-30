@@ -61,6 +61,128 @@
   background: var(--cambio-jefatura);
 }
 
+/* El contador «N2 n · Sup n» de cada día (ADR-0018). */
+.ss-dia-cobertura,
+.ss-mes-cobertura {
+  font-size: 11px;
+  color: var(--texto-3);
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Calendario del mes (ADR-0018) ------------------------------------- */
+
+.ss-mes-cab,
+.ss-mes-fila {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ss-mes-fila {
+  margin-top: 6px;
+}
+
+.ss-mes-cab {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--texto-3);
+  text-align: center;
+  margin-bottom: 2px;
+}
+
+.ss-mes-celda {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--borde-suave);
+  border-radius: var(--radio-control);
+  background: var(--superficie);
+  cursor: pointer;
+  text-align: left;
+  min-height: var(--tactil-min);
+  position: relative;
+}
+
+.ss-mes-celda[aria-pressed='true'] {
+  border-color: var(--primario);
+  box-shadow: 0 0 0 1px var(--primario);
+}
+
+/*
+ * Cambio de jefatura: borde punteado naranja, la misma señal que la rejilla
+ * de jefatura (horario.css). No se usa un punto porque el naranja de «tarde»
+ * y el de «cambio» son casi el mismo color.
+ */
+.ss-mes-celda.cambiada {
+  outline: 2px dashed var(--cambio-jefatura);
+  outline-offset: -2px;
+}
+
+.ss-mes-celda[aria-current='date'] .ss-mes-numero {
+  color: var(--primario);
+}
+
+.ss-mes-celda:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.ss-mes-hueco {
+  min-height: var(--tactil-min);
+}
+
+.ss-mes-alto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.ss-mes-numero {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* El punto de cambio del mes se coloca en la fila, no sobre la celda. */
+.ss-mes-celda .ss-mes-punto {
+  position: static;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ss-mes-horario {
+  font-family: var(--fuente-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ss-mes-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 12px;
+}
+
+/* --- N2 y supervisores en locación (ADR-0018) -------------------------- */
+
+.ss-cobertura {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borde-suave-2);
+}
+
 .ss-fila-presencia {
   display: flex;
   flex-wrap: wrap;
@@ -128,6 +250,37 @@
   }
   .ss-dia .ss-dia-horario .ss-solo-movil-texto {
     display: block;
+  }
+
+  /*
+   * Siete columnas de texto no caben en 390 px (plan §7.8-3). El día queda
+   * como número y color; el rango y la cobertura se leen en la tarjeta del
+   * día, que está justo debajo.
+   */
+  .ss-dia-cobertura,
+  .ss-mes-horario,
+  .ss-mes-cobertura {
+    display: none;
+  }
+
+  .ss-mes-cab,
+  .ss-mes-fila {
+    gap: 3px;
+  }
+
+  .ss-mes-fila {
+    margin-top: 3px;
+  }
+
+  .ss-mes-celda {
+    padding: 4px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ss-mes-alto {
+    flex-direction: column;
+    gap: 2px;
   }
 }
 

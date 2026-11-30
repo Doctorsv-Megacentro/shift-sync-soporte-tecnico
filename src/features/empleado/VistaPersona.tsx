@@ -7,7 +7,9 @@
 import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { VistaCompartida } from '@/data/sharedView.ts';
+import { diasConDatos, moverMes } from '@/domain/calendario.ts';
 import { esRolDeSoporteEnSede } from '@/domain/catalog.ts';
+import { resumenCoberturaPorFecha, sedeEseDia } from '@/domain/cobertura.ts';
 import { aplicarCambios, buscarOverride, indexarOverrides, type DayOverride } from '@/domain/overlay.ts';
 import {
   agruparPorEntrada,
@@ -23,6 +25,7 @@ import { endsNextDay, shiftCategory, shiftDuration } from '@/domain/shift.ts';
 import { restriccionesDeEnlace, type ShareRestrictions } from '@/domain/share.ts';
 import {
   addDays,
+  firstOfMonth,
   formatDuration,
   formatFechaCorta,
   formatMinutes,
@@ -32,9 +35,11 @@ import {
   toDateKey,
   weekDates,
 } from '@/domain/time.ts';
-import type { DateKey, ParsedMonth, Role, ShiftValue } from '@/domain/types.ts';
+import type { DateKey, ParsedMonth, Role, SheetPerson, ShiftValue, Site } from '@/domain/types.ts';
 import { COLOR_CATEGORIA, COLOR_ROL, ETIQUETA_CATEGORIA } from '@/ui/colorRol.ts';
 import { guardarPersona, leerPersonaGuardada } from './almacenPersona.ts';
+import { CoberturaDia } from './CoberturaDia.tsx';
+import { VistaMes } from './VistaMes.tsx';
 
 const ETIQUETA_ALCANCE: Record<Alcance, string> = {
   'mismo-horario': 'Mismo horario',
@@ -219,7 +224,7 @@ export function VistaPersona({ slug, vista }: { slug: string; vista: VistaCompar
       <section style={{ ...estiloTarjeta, marginTop: 20 }}>
         <p style={estiloEtiqueta}>Próximamente</p>
         <div style={estiloGridProximamente}>
-          {['Pasar a Google Calendar', 'Avisos para marcar', 'Cronómetro de horas', 'Vista de mes'].map((t) => (
+          {['Pasar a Google Calendar', 'Avisos para marcar', 'Cronómetro de horas'].map((t) => (
             <div key={t} style={estiloTarjetaProximamente}>
               <div style={{ fontWeight: 600, fontSize: 14 }}>{t}</div>
               <div style={{ fontSize: 11, color: 'var(--apagado)', textTransform: 'uppercase', marginTop: 4 }}>
@@ -234,7 +239,7 @@ export function VistaPersona({ slug, vista }: { slug: string; vista: VistaCompar
 }
 
 function CuerpoPersona(props: {
-  persona: { key: string; displayName: string; role: Role; site: string; department: string };
+  persona: SheetPerson;
   personaKey: string;
   indice: ReturnType<typeof indexarMes>;
   indiceOriginal: ReturnType<typeof indexarMes>;
@@ -249,10 +254,12 @@ function CuerpoPersona(props: {
   restricciones: ShareRestrictions;
 }) {
   const {
+    persona,
     personaKey,
     indice,
     indiceOriginal,
     indiceOverrides,
+    mesCombinado,
     diaSeleccionado,
     onDiaSeleccionado,
     alcance,
@@ -262,7 +269,10 @@ function CuerpoPersona(props: {
     restricciones,
   } = props;
 
+  const [vista, setVista] = useState<'semana' | 'mes'>('semana');
+
   const semana = weekDates(restricciones.startDate ?? diaSeleccionado);
+  const lunes = semana[0] ?? diaSeleccionado;
   const resumen = resumirSemana(indice, personaKey, semana);
   const diaActual = diaDe(indice, personaKey, diaSeleccionado);
   const diaOriginal = diaDe(indiceOriginal, personaKey, diaSeleccionado);
@@ -272,29 +282,83 @@ function CuerpoPersona(props: {
   const presentes = quienEsta(indice, diaSeleccionado, alcance, personaKey);
   const grupos = agruparPorEntrada(presentes);
 
+  const mesActual = firstOfMonth(diaSeleccionado);
+  const diasDelMes = useMemo(
+    () => diasConDatos(mesActual, mesCombinado.dates),
+    [mesActual, mesCombinado.dates],
+  );
+  /** Lo que la hoja cubre. Fuera de ahí no hay cobertura que contar, solo cero. */
+  const fechasConDatos = useMemo(() => new Set(mesCombinado.dates), [mesCombinado.dates]);
+
+  /**
+   * La sede de la persona **ese día**: si un cambio de jefatura la mandó de
+   * apoyo a otra sede, la cobertura que le sirve es la de allí.
+   */
+  const sede: Site = diaActual !== null ? sedeEseDia(diaActual, indiceOverrides) : persona.site;
+
+  /** `N2 n · Sup n` de cada día visible, de una pasada por las entradas. */
+  const cobertura = useMemo(() => {
+    const fechas = vista === 'mes' ? [...diasConDatos(mesActual, mesCombinado.dates)] : weekDates(lunes);
+    return resumenCoberturaPorFecha(indice, indiceOverrides, fechas, sede);
+  }, [vista, mesActual, lunes, mesCombinado.dates, indice, indiceOverrides, sede]);
+
+  /** Un enlace de alcance «día» enseña el mes, pero no deja navegarlo. */
+  const puedeElegir = (fecha: DateKey) =>
+    restricciones.fixedDate === null || fecha === restricciones.fixedDate;
+
   return (
     <>
       <section style={estiloTarjeta}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
-          <p style={{ ...estiloEtiqueta, margin: 0 }}>Tu semana</p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {(['semana', 'mes'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={vista === v}
+                onClick={() => setVista(v)}
+                style={{
+                  ...estiloChip,
+                  background: vista === v ? 'var(--texto)' : 'var(--superficie)',
+                  color: vista === v ? '#fff' : 'var(--texto)',
+                }}
+              >
+                {v === 'semana' ? 'Tu semana' : 'Tu mes'}
+              </button>
+            ))}
+          </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <button
               type="button"
-              aria-label="Semana anterior"
-              disabled={restricciones.startDate !== null}
-              onClick={() => onDiaSeleccionado(addDays(startOfWeek(diaSeleccionado), -7))}
+              aria-label={vista === 'mes' ? 'Mes anterior' : 'Semana anterior'}
+              disabled={restricciones.startDate !== null || restricciones.fixedDate !== null}
+              onClick={() =>
+                onDiaSeleccionado(
+                  vista === 'mes'
+                    ? moverMes(diaSeleccionado, -1)
+                    : addDays(startOfWeek(diaSeleccionado), -7),
+                )
+              }
               style={estiloFlecha}
             >
               ‹
             </button>
             <span style={{ fontSize: 13, color: 'var(--texto-3)' }}>
-              {formatFechaCorta(semana[0] ?? diaSeleccionado)} – {formatFechaCorta(semana[6] ?? diaSeleccionado)}
+              {vista === 'mes'
+                ? `${capitaliza(nombreMes(mesActual))} ${mesActual.slice(0, 4)}`
+                : `${formatFechaCorta(semana[0] ?? diaSeleccionado)} – ${formatFechaCorta(semana[6] ?? diaSeleccionado)}`}
             </span>
             <button
               type="button"
-              aria-label="Semana siguiente"
-              disabled={restricciones.endDate !== null}
-              onClick={() => onDiaSeleccionado(addDays(startOfWeek(diaSeleccionado), 7))}
+              aria-label={vista === 'mes' ? 'Mes siguiente' : 'Semana siguiente'}
+              disabled={restricciones.endDate !== null || restricciones.fixedDate !== null}
+              onClick={() =>
+                onDiaSeleccionado(
+                  vista === 'mes'
+                    ? moverMes(diaSeleccionado, 1)
+                    : addDays(startOfWeek(diaSeleccionado), 7),
+                )
+              }
               style={estiloFlecha}
             >
               ›
@@ -302,6 +366,21 @@ function CuerpoPersona(props: {
           </div>
         </div>
 
+        {vista === 'mes' ? (
+          <VistaMes
+            mes={mesActual}
+            indice={indice}
+            personaKey={personaKey}
+            indiceOverrides={indiceOverrides}
+            cobertura={cobertura}
+            conDatos={diasDelMes}
+            diaSeleccionado={diaSeleccionado}
+            onDiaSeleccionado={onDiaSeleccionado}
+            hoy={hoy}
+            puedeElegir={puedeElegir}
+          />
+        ) : (
+          <>
         <div className="ss-semana">
           {semana.map((fecha) => {
             const entry = diaDe(indice, personaKey, fecha);
@@ -334,6 +413,11 @@ function CuerpoPersona(props: {
                     {entry?.shift.kind === 'work' ? formatMinutes(entry.shift.startMin) : textoDelDia(entry?.shift)}
                   </span>
                 </div>
+                {fechasConDatos.has(fecha) && cobertura.get(fecha) !== undefined && (
+                  <div className="ss-dia-cobertura">
+                    N2 {cobertura.get(fecha)?.n2} · Sup {cobertura.get(fecha)?.supervisores}
+                  </div>
+                )}
               </button>
             );
           })}
@@ -342,6 +426,8 @@ function CuerpoPersona(props: {
           {resumen.turnos} {resumen.turnos === 1 ? 'turno' : 'turnos'} · {formatDuration(resumen.minutos)} en la
           semana · el punto naranja marca un cambio hecho por jefatura
         </p>
+          </>
+        )}
       </section>
 
       <section
@@ -455,6 +541,15 @@ function CuerpoPersona(props: {
             <p style={{ fontSize: 13, color: 'var(--texto-3)', marginTop: 8 }}>Toca a una persona para ver su horario.</p>
           </>
         )}
+
+        <CoberturaDia
+          indice={indice}
+          indiceOverrides={indiceOverrides}
+          date={diaSeleccionado}
+          sede={sede}
+          onMostrarPersona={onMostrarPersona}
+          puedeAbrir={restricciones.showSearch}
+        />
       </section>
     </>
   );

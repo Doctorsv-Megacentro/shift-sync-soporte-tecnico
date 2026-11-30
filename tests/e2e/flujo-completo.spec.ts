@@ -95,6 +95,19 @@ test('flujo completo de producción', async ({ page, context }, testInfo) => {
   expect(numeroDia).toMatch(/^\d{2}$/);
   await diaConTurno.click();
 
+  // Vista de mes y bloque de cobertura (ADR-0018). El contador por celda
+  // existe en el DOM pero se oculta a 390 px (plan §7.8-3), así que se cuenta
+  // en vez de mirar si se ve.
+  await expect(empleado.locator('.ss-cobertura')).toBeVisible();
+  await empleado.getByRole('button', { name: 'Tu mes' }).click();
+  await expect(empleado.getByRole('grid', { name: 'Calendario del mes' })).toBeVisible();
+  expect(await empleado.locator('.ss-mes-cobertura').count()).toBeGreaterThan(0);
+  await empleado.locator('.ss-mes-celda:not([disabled])').first().click();
+  await expect(empleado.locator('.ss-mes-celda[aria-pressed="true"]')).toHaveCount(1);
+  await empleado.getByRole('button', { name: 'Tu semana' }).click();
+  await expect(empleado.locator('.ss-semana')).toBeVisible();
+  await diaConTurno.click();
+
   await page.goto('/jefe/horario');
   await expect(page.getByRole('heading', { name: 'Horario completo' })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Buscar persona' }).fill(nombre ?? '');
