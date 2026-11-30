@@ -99,6 +99,15 @@ Cada entrada se escribe **en lenguaje de usuario**, con la ficha y el ADR entre 
   ([ADR-0017](docs/adr/0017-corte-escalonado-de-v1.md), **Propuesto**). Hay un proyecto Supabase
   de pruebas y Vercel `shift-sync-soporte` conectado al repo público. El corte de v1 sigue
   pendiente. No se etiqueta `v1.0.0` ni se apaga v1.
+- **Vista de mes del empleado.** En su enlace, cada persona puede cambiar entre «Tu semana» y «Tu
+  mes». El mes muestra el calendario completo con su turno de cada día, con los mismos colores por
+  franja horaria que la semana, y los días que jefatura cambió marcados con borde punteado
+  ([ADR-0018](docs/adr/0018-vista-de-mes-y-cobertura.md), ficha: docs/features/empleado.md).
+- **A quién escalar.** Bajo «Quién está ese día» aparecen «N2 en locación» y «Supervisores en
+  locación»: quién de esos puestos está de turno en su sede ese día, con su horario. Cada día de la
+  semana y del mes lleva además el contador «N2 n · Sup n». Si la sede no tiene N2 o no tiene
+  supervisor en el catálogo, lo dice en vez de enseñar una lista vacía
+  ([ADR-0018](docs/adr/0018-vista-de-mes-y-cobertura.md)).
 
 ### Cambiado
 
@@ -108,6 +117,12 @@ Cada entrada se escribe **en lenguaje de usuario**, con la ficha y el ADR entre 
   Megacentro; Soporte Tecnologico y Salas pasa a Phoenix Tower. «Activo Fijo» deja de existir como
   sede, al quedar sin departamentos propios; Coordinador Operaciones queda como el único Sin sede
   (ficha: docs/datos/catalogo-departamentos.md).
+- «Vista de mes» deja de ser una caja «Próximamente» en la vista de empleado: ahora funciona.
+  Quedan tres (Google Calendar, Avisos para marcar, Cronómetro de horas).
+- La regla de quién cubre la supervisión de una sede pasa a estar escrita una sola vez
+  (`src/domain/cobertura.ts`): la usan igual el panel de conflictos de jefatura y la vista de
+  empleado, así que las dos pantallas no pueden contradecirse
+  ([ADR-0018](docs/adr/0018-vista-de-mes-y-cobertura.md)).
 
 ### Corregido
 

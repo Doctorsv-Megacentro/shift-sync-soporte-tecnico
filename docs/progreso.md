@@ -14,8 +14,42 @@ Estado del MVP de ShiftSync v2. Se actualiza en **cada** cambio (Definición de 
 | 6 | Panel y conflictos | **Hecho** | Opus. 16 reglas; el «17» de descansos justos de noviembre da 12 con la fórmula escrita |
 | 7 | Compartir completo | **Hecho** | Sonnet. Cinco alcances, tres vencimientos, activos y revocación |
 | 8 | Producción | **Hecho en local; pruebas en nube a medias** | Supabase de pruebas listo; Vercel creado, sin Git todavía |
+| — | Vista de mes del empleado y cobertura N2 / supervisores (fuera del plan) | **Hecho** | Opus. Pedido por jefatura el 30 nov. [ADR-0018](adr/0018-vista-de-mes-y-cobertura.md) |
 
 ## Último cambio
+
+**30 nov 2026 · Vista de mes del empleado y cobertura de N2 / supervisores.**
+
+Petición de jefatura, fuera del plan: la «Vista de mes» deja de ser una caja «Próximamente» y se
+añade lo que faltaba para saber **a quién escalar**. En `/s/:slug` hay ahora un conmutador
+«Tu semana» / «Tu mes»; el mes es una rejilla de lunes a domingo con el turno de cada día y el
+contador «N2 n · Sup n» de la sede de la persona, y debajo de «Quién está ese día» salen
+«N2 en locación» y «Supervisores en locación». Las decisiones, en
+[ADR-0018](adr/0018-vista-de-mes-y-cobertura.md).
+
+Dos cosas que importan más allá de la pantalla:
+
+- El color del mes es **por franja horaria**, no el verde-trabajo / azul-descanso de las capturas
+  de referencia, para que el mismo día no se vea de un color en el mes y de otro en la semana.
+- `cubreSupervision()` se **movió** de `domain/conflicts/cobertura-supervision.ts` a
+  `domain/cobertura.ts` y ahora la importan las dos pantallas. El panel de conflictos y la vista
+  de empleado ya no pueden contradecirse sobre quién cubre una sede.
+
+`npm run check` pasa con **288** unitarias, 34 de ellas nuevas: 12 en `calendario.test.ts` y 22 en
+`cobertura.test.ts`. Las 18 de conflictos siguen verdes sin tocarlas, que es lo que protege la
+extracción de `cubreSupervision()`.
+`docs:check` y `build` en verde.
+
+Verificado a mano contra el Supabase de pruebas en la nube con una persona de Tuscania:
+noviembre completo, contadores por día y los bloques con los N2 y los supervisores de esa sede.
+A 390 px (Playwright sin cabeza) el mes no desborda y la celda mide 44 px.
+
+**Pendiente de esta tanda:** `npm run e2e` **no se ejecutó** — Docker no estaba arriba y el
+`globalSetup` levanta Supabase local. El paso nuevo de la vista de mes está escrito en
+`tests/e2e/flujo-completo.spec.ts` y hay que correrlo con Docker encendido antes de dar la tanda
+por cerrada. Y las dos capturas de referencia de jefatura están en `docs/diseno/referencias/`,
+que casa con el patrón `referencias/` del `.gitignore`: hay que moverlas a
+`referencias/diseno/capturas/` como `19-empleado-mes.png` y `20-empleado-cobertura.png`.
 
 **4 nov 2026 · Fase 8 hecha en local, bloqueada en la nube.**
 

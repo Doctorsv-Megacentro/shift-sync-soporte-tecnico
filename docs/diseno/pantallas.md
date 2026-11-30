@@ -21,6 +21,8 @@ fase.
 | Empleado · toda la operación | `/s/:slug` | `03-empleado-toda-la-operacion.png` | `Empleado.dc.html` | 3 | ☐ |
 | Empleado · buscar persona | `/s/:slug` | `04-empleado-buscar-persona.png` | `Empleado.dc.html` | 3 | ☐ |
 | Empleado · móvil 390 px | `/s/:slug` | `05-empleado-movil.png` | `Empleado.dc.html` | 3 | ☐ |
+| Empleado · su mes | `/s/:slug` | `19-empleado-mes.png` | — | — | ☐ (funcional; la referencia es una captura en tema oscuro, adaptada al tema claro — ADR-0018) |
+| Empleado · N2 y supervisores en locación | `/s/:slug` | `20-empleado-cobertura.png` | — | — | ☐ (funcional; misma referencia en tema oscuro — ADR-0018) |
 | Jefe · Fuente · Google Sheet | `/jefe/fuente` | `06-jefe-fuente-google-sheet.png` | `Fuente.dc.html` | 2 | ☐ |
 | Jefe · Fuente · subir Excel | `/jefe/fuente` | `07-jefe-fuente-excel.png` | `Fuente.dc.html` | 2 | ☐ |
 | Jefe · Panel y conflictos | `/jefe/panel` | `08-jefe-panel-conflictos.png` | `DashOps.dc.html` | 6 | ☐ (funcional, falta revisión pixel a pixel) |

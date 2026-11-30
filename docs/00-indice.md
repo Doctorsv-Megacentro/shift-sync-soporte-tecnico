@@ -81,6 +81,7 @@ Nunca se borra un ADR: se marca *Reemplazado por NNNN*. Plantilla:
 | [0015](adr/0015-enrutador.md) | Enrutador: React Router | Aceptado |
 | [0016](adr/0016-horario-completo-fase-4.md) | Horario completo: alcance de la Fase 4 y meses combinados | **Propuesto** |
 | [0017](adr/0017-corte-escalonado-de-v1.md) | Corte escalonado de v1 a v2, preparado pero no ejecutado | **Propuesto** |
+| [0018](adr/0018-vista-de-mes-y-cobertura.md) | Vista de mes del empleado y cobertura de N2 / supervisores | Aceptado |
 
 ## Operación (runbooks)
 

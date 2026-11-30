@@ -379,7 +379,8 @@ Cada pantalla tiene su ficha en `docs/features/` (plantilla en §9.4). Textos: *
   - *Toda la operación*: todos los que trabajan ese día.
 
   La lista va agrupada por «Entran HH:MM · n» y ordenada por entrada y nombre. Cada fila lleva la franja de color del rol, rol, sede · departamento y horario. Tocar una fila muestra el horario de esa persona.
-- **Próximamente:** Pasar a Google Calendar, Avisos para marcar, Cronómetro de horas, Vista de mes.
+- **Vista de mes:** conmutador «Tu semana» / «Tu mes». El mes es una rejilla de lunes a domingo; cada celda lleva el turno de la persona y el contador «N2 n · Sup n» de su sede ese día. Debajo de «Quién está ese día» van «N2 en locación» y «Supervisores en locación» ([ADR-0018](adr/0018-vista-de-mes-y-cobertura.md)).
+- **Próximamente:** Pasar a Google Calendar, Avisos para marcar, Cronómetro de horas.
 - **Estados:**
   - enlace vencido o revocado: «Este enlace ya no está activo. Pide uno nuevo a jefatura.»;
   - sin datos para la fecha: «Sin datos»;
@@ -528,7 +529,7 @@ Va a `docs/producto/proximamente.md`, con el origen de cada idea. Se muestran co
 
 | Dónde | Función | Referencia |
 |---|---|---|
-| Empleado | Pasar a Google Calendar · Avisos para marcar (entrada 30/15/5 min antes; salida a la hora, +5, +10) · Cronómetro de horas · Vista de mes | `mockups/v1/Main.dc.html` |
+| Empleado | Pasar a Google Calendar · Avisos para marcar (entrada 30/15/5 min antes; salida a la hora, +5, +10) · Cronómetro de horas | `mockups/v1/Main.dc.html` |
 | Jefatura (menú) | Reportes de horas · Exportar a Excel · Notificaciones push · Google Calendar | `GridOps.dc.html` |
 | Fuente | Leer la Sheet con mi cuenta de Google · Revisión automática cada 15 min / cada hora | `Fuente.dc.html`, `mockups/v1/Login.dc.html` |
 | Cambiar un día / Compartir | Avisar a la persona por notificación · Requerir correo de la empresa | `GridOps.dc.html` |

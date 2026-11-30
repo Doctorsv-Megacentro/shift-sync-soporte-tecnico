@@ -5,7 +5,8 @@ dentro de su alcance: operación, semana, día, persona o cambio. Cuando el enla
 nombre; siempre puede ver quién más trabaja ese día. Es el **primer entregable usable** del plan
 (Fase 3), completado con los alcances de la Fase 7.
 
-**Dónde:** `/s/:slug` · capturas de referencia `01-empleado-mi-dia.png` a `05-empleado-movil.png`.
+**Dónde:** `/s/:slug` · capturas de referencia `01-empleado-mi-dia.png` a `05-empleado-movil.png`,
+más `19-empleado-mes.png` y `20-empleado-cobertura.png` para el mes y la cobertura ([ADR-0018](../adr/0018-vista-de-mes-y-cobertura.md)).
 
 ## Cómo funciona
 
@@ -28,9 +29,13 @@ parámetros inválidos, vencido o revocado: el mismo mensaje a propósito), **er
 | Archivo | Responsabilidad |
 |---|---|
 | `src/features/empleado/Empleado.tsx` | Punto de entrada de `/s/:slug`: pide la vista, resuelve el estado |
-| `src/features/empleado/VistaPersona.tsx` | La pantalla: buscador, semana, tarjeta del día, quién está ese día |
+| `src/features/empleado/VistaPersona.tsx` | La pantalla: buscador, conmutador semana/mes, tarjeta del día, quién está ese día |
+| `src/features/empleado/VistaMes.tsx` | El calendario del mes: celda por día con el turno y el contador `N2 n · Sup n` |
+| `src/features/empleado/CoberturaDia.tsx` | «N2 en locación» y «Supervisores en locación» del día elegido |
 | `src/features/empleado/almacenPersona.ts` | Recuerda la última persona vista, por slug, en `localStorage` |
-| `src/features/empleado/empleado.css` | Grid de la semana y el toggle escritorio/móvil a 560 px |
+| `src/features/empleado/empleado.css` | Grid de la semana, rejilla del mes y el toggle escritorio/móvil a 560 px |
+| `src/domain/calendario.ts` | Las semanas de un mes de lunes a domingo, y navegar de mes a mes |
+| `src/domain/cobertura.ts` | Quién cubre una sede un día: N2 y supervisores. `cubreSupervision()` vive aquí y la usa también el panel de conflictos |
 | `src/data/sharedView.ts` | Llama `get_shared_view` y reconstruye `ParsedMonth[]` / `DayOverride[]` |
 | `src/data/shareLinks.ts` | Crear, listar y revocar enlaces de los cinco alcances |
 | `src/domain/overlay.ts` | Mezcla la hoja con los cambios de jefatura: el «horario efectivo» (ADR-0003) |
@@ -124,10 +129,46 @@ de la cabecera ya coincide con el de la tarjeta del día.
   enlace recién revocado mostrando el mensaje de inactivo al recargar. Sin errores ni warnings en
   consola (incluida la advertencia de `key` duplicada del caso `persona-duplicada`, ya corregida).
 
+## Vista de mes y cobertura de N2 / supervisores
+
+Decidido en [ADR-0018](../adr/0018-vista-de-mes-y-cobertura.md).
+
+**El mes.** La tarjeta de la semana lleva un conmutador `Tu semana` / `Tu mes`. El mes es una
+rejilla de lunes a domingo (`semanasDelMes`, `domain/calendario.ts`); los huecos de antes del día 1
+y de después del último son `null` y no se pueden pulsar. Cada celda lleva el número, un punto con
+el color de la **franja** del turno, el rango en mono y el contador `N2 n · Sup n`. Un cambio de
+jefatura se marca con **borde punteado naranja**, no con un punto: el naranja de «tarde» y el de
+«cambio» son casi el mismo color. Las flechas ‹ › mueven de mes en mes (`moverMes`); los días que
+la hoja no cubre van apagados.
+
+**La cobertura.** Debajo de «Quién está ese día» van «N2 en locación» y «Supervisores en
+locación», con la fecha larga y la sede como subtítulo («viernes 27 de noviembre · Tuscania»).
+Sale de `coberturaDelDia` (`domain/cobertura.ts`), que recorre las entradas del día y, **por cada
+entrada**, resuelve el rol con `resolveDepartment(entry.department)` y la sede con
+`siteDelDia(info.site, override)`. No usa `person.role`: ese es el del primer departamento visto
+en el mes y se equivoca si alguien cambió de departamento, o si un cambio de jefatura lo mandó de
+apoyo a otra sede ese día.
+
+**Quién cuenta como supervisor:** rol `Supervisor` de esa sede, **menos** `Supervisor Tercerías`,
+**más** `Coordinador Operaciones`. Es `cubreSupervision()`, la misma función que usa la regla de
+conflicto `cobertura-supervision` — se movió a `domain/cobertura.ts` para que no haya dos
+definiciones.
+
+**Sedes sin el puesto.** `SEDES_CON_N2` y `SEDES_CON_SUPERVISOR` se derivan del catálogo
+(ADR-0009). Hoy solo Megacentro, Tuscania y Phoenix Tower tienen N2, y solo Megacentro y Tuscania
+tienen supervisor. Por eso el bloque distingue «Ningún N2 de {sede} está de turno ese día» de
+«{sede} no tiene N2 asignado», y dice «Tu departamento no está asignado a una sede» cuando la
+persona es de un departamento transversal.
+
+**Móvil (390 px).** La celda se queda en número y punto de color: el rango y el contador se ocultan
+y se leen en la tarjeta del día, que está justo debajo (plan §7.8-3). Comprobado: la página no
+desborda y la celda mide 44 px (`--tactil-min`).
+
 ## Decisiones
 
 [ADR-0003](../adr/0003-cambios-como-capa.md) · [ADR-0004](../adr/0004-un-solo-camino-de-lectura.md) ·
-[ADR-0006](../adr/0006-acceso-de-empleados-y-jefatura.md) · [ADR-0008](../adr/0008-tiempo-fechas-locales-y-minutos.md)
+[ADR-0006](../adr/0006-acceso-de-empleados-y-jefatura.md) · [ADR-0008](../adr/0008-tiempo-fechas-locales-y-minutos.md) ·
+[ADR-0009](../adr/0009-catalogo-en-codigo.md) · [ADR-0018](../adr/0018-vista-de-mes-y-cobertura.md)
 
 ## Origen
 
@@ -140,11 +181,12 @@ estructura de `Empleado.dc.html`; los textos «¿Quién eres?», «Tu semana», 
 
 - **390 px sin scroll horizontal:** el CSS sigue la regla del plan §7.8-3 (tira semanal con un punto
   de color en vez del rango completo), pero falta la comparación pixel a pixel contra
-  `05-empleado-movil.png` en un viewport real — quedó pendiente de esta sesión por no poder
-  redimensionar la ventana del navegador compartida con el resto del escritorio.
+  `05-empleado-movil.png`. Ya hay forma de hacerla sin depender de la ventana del escritorio: un
+  script de Playwright sin cabeza contra `npx vite` con `viewport: { width: 390, height: 844 }`,
+  que es como se verificó el mes el 2026-11-30.
 - El departamento mostrado junto al nombre de una persona (fuera de la tarjeta del día) es «el de la
   primera entrada del mes», no necesariamente el más reciente si cambió a mitad de mes. No es el bug
   de arriba — es una simplificación que queda para cuando haga falta mostrar department vigente
   «a hoy» en otro lugar de la interfaz.
-- «Pasar a Google Calendar», «Avisos para marcar», «Cronómetro de horas» y «Vista de mes»: cajas
-  «Próximamente», sin lógica (plan §7.1).
+- «Pasar a Google Calendar», «Avisos para marcar» y «Cronómetro de horas»: cajas «Próximamente»,
+  sin lógica (plan §7.1). «Vista de mes» salió de esa lista el 2026-11-30: ya está construida.

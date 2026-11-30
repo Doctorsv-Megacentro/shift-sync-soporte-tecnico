@@ -35,6 +35,7 @@ si no, en la fecha más reciente que no pasa de hoy.
 | Archivo | Responsabilidad |
 |---|---|
 | `src/domain/conflicts/` | Una regla por archivo, más el evaluador que agrupa y marca resueltos |
+| `src/domain/cobertura.ts` | `cubreSupervision()`: quién cubre la supervisión de una sede. Vive fuera de `conflicts/` porque la vista de empleado usa la misma regla ([ADR-0018](../adr/0018-vista-de-mes-y-cobertura.md)) |
 | `src/domain/panel.ts` | Franjas, sedes y departamentos de un día |
 | `src/domain/config.ts` | Umbrales propuestos (bloqueo §2): descanso, racha, hueco, sedes con supervisión |
 | `src/data/panel.ts` | Lee el horario y los acks; acepta, deshace y fija el nombre |
@@ -50,7 +51,8 @@ Las 16 del plan §7.3, en `docs/datos/reglas-conflictos.md`. Resumen de cómo se
 
 - **Cobertura de supervisión.** En Megacentro y Tuscania, huecos de 60 minutos o más sin alguien
   que cubra la sede. Cuenta un supervisor (salvo «Supervisor Tercerias») o Coordinador Operaciones
-  cuya sede efectiva ese día sea esa. El turno de ayer que cruza medianoche cubre el tramo de hoy
+  cuya sede efectiva ese día sea esa — es `cubreSupervision()` de `src/domain/cobertura.ts`, la
+  misma función que usa «Supervisores en locación» de la vista de empleado (ADR-0018). El turno de ayer que cruza medianoche cubre el tramo de hoy
   hasta donde termina. Las opciones son quienes están libres ese día, de esos mismos roles.
   Asignar escribe un turno `work` en el hueco, con motivo «Apoyo a otra sede» y la clave del
   conflicto representativo. Si no hay nadie disponible, la acción queda deshabilitada. Al recargar,
